@@ -257,7 +257,16 @@
             <option value="Q3 (Jul–Sep)">Q3 (Jul–Sep)</option>
             <option value="Q4 (Okt–Des)">Q4 (Okt–Des)</option>
           </select>
-          <button class="btn" onclick="addGoal()">+ Target</button>
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+          <button class="btn" style="grid-column: span 2;" onclick="generateShareCard()">🖼️ Download Kartu Resolusi 2027 (PNG)</button>
+          <button class="btn-ghost" onclick="copyThreadsSummary()">📋 Salin Ringkasan</button>
+          <button class="btn-ghost" onclick="window.print()">🖨️ Simpan PDF / Cetak</button>
+          <button class="btn-ghost" onclick="downloadBackup()">⬇️ Download Backup JSON</button>
+          <label class="btn-ghost" style="text-align:center; margin:0; display:flex; align-items:center; justify-content:center; cursor:pointer;">
+            ⬆️ Restore JSON
+            <input type="file" accept=".json" style="display:none;" onchange="restoreBackup(event)" />
+          </label>
+        </div>
         </div>
 
         <div id="goalsContainer"></div>
@@ -660,6 +669,136 @@ const n = state.wheel.length;
     }
 
     // Export & Backup
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+      const words = text.split(" ");
+      let line = "";
+      let lineCount = 0;
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + " ";
+        if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+          ctx.fillText(line.trim(), x, y);
+          line = words[n] + " ";
+          y += lineHeight;
+          lineCount++;
+          if (lineCount >= maxLines) return y;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line.trim(), x, y);
+      return y + lineHeight;
+    }
+
+    function generateShareCard() {
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1350;
+      const ctx = canvas.getContext("2d");
+
+      // Background Gradient
+      const bgGrad = ctx.createLinearGradient(0, 0, 1080, 1350);
+      bgGrad.addColorStop(0, "#0b1120");
+      bgGrad.addColorStop(0.5, "#131c31");
+      bgGrad.addColorStop(1, "#1e1b4b");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, 1080, 1350);
+
+      // Decorative Glow Circle
+      const glow = ctx.createRadialGradient(880, 200, 20, 880, 200, 420);
+      glow.addColorStop(0, "rgba(56, 189, 248, 0.22)");
+      glow.addColorStop(1, "rgba(56, 189, 248, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, 1080, 1350);
+
+      // Outer Card Border
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+      ctx.lineWidth = 3;
+      ctx.roundRect(56, 56, 968, 1238, 36);
+      ctx.stroke();
+
+      // Header Badge
+      ctx.fillStyle = "rgba(56, 189, 248, 0.16)";
+      ctx.roundRect(96, 104, 340, 48, 24);
+      ctx.fill();
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "bold 22px sans-serif";
+      ctx.fillText("⚡ 2027 LIFE RESET CARD", 122, 136);
+
+      // Title & Name
+      const userName = (state.name || "MY 2027").toUpperCase();
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "800 54px sans-serif";
+      ctx.fillText(userName + " • 2027", 96, 225);
+
+      // Word of The Year Box
+      ctx.fillStyle = "rgba(15, 23, 42, 0.75)";
+      ctx.roundRect(96, 265, 888, 135, 24);
+      ctx.fill();
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "600 22px sans-serif";
+      ctx.fillText("WORD OF THE YEAR", 130, 312);
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "800 46px sans-serif";
+      ctx.fillText((state.word || "KONSISTEN & EKSEKUSI").toUpperCase(), 130, 370);
+
+      // Vision Box
+      ctx.fillStyle = "rgba(15, 23, 42, 0.75)";
+      ctx.roundRect(96, 426, 888, 185, 24);
+      ctx.fill();
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "600 22px sans-serif";
+      ctx.fillText("VISI UTAMA 2027", 130, 472);
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "600 28px sans-serif";
+      const visionTxt = state.vision || "Membangun kebiasaan positif, karier bertumbuh, dan keuangan lebih sehat di 2027.";
+      wrapCanvasText(ctx, visionTxt, 130, 520, 820, 38, 2);
+
+      // Top Goals Section
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 28px sans-serif";
+      ctx.fillText("🎯 TOP ROADMAP 2027", 96, 675);
+
+      let curY = 725;
+      const topGoals = state.goals.slice(0, 4);
+      if (topGoals.length === 0) {
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "26px sans-serif";
+        ctx.fillText("• Fokus bertumbuh setiap hari di tahun 2027", 110, curY);
+      } else {
+        topGoals.forEach((g) => {
+          ctx.fillStyle = "rgba(30, 41, 59, 0.85)";
+          ctx.roundRect(96, curY - 34, 888, 86, 18);
+          ctx.fill();
+
+          ctx.fillStyle = "#38bdf8";
+          ctx.font = "bold 22px sans-serif";
+          ctx.fillText(g.quarter, 124, curY + 16);
+
+          ctx.fillStyle = "#f1f5f9";
+          ctx.font = "600 25px sans-serif";
+          const shortTitle = g.title.length > 42 ? g.title.slice(0, 42) + "..." : g.title;
+          ctx.fillText(shortTitle, 280, curY + 17);
+          curY += 104;
+        });
+      }
+
+      // Wheel Score & Footer Watermark
+      const avg = (state.wheel.reduce((a, b) => a + Number(b.val), 0) / state.wheel.length).toFixed(1);
+      ctx.fillStyle = "#10b981";
+      ctx.font = "bold 26px sans-serif";
+      ctx.fillText(`📊 Life Audit Score: ${avg}/10`, 96, 1195);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "600 22px sans-serif";
+      ctx.fillText("Dibuat gratis pakai 2027 Life OS • by My Store", 96, 1242);
+
+      // Download PNG
+      const link = document.createElement("a");
+      link.download = `2027_Life_Reset_${userName}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      showToast("🖼️ Kartu Resolusi 2027 berhasil diunduh!");
+    }
     function copyThreadsSummary() {
       const name = state.name || "Saya";
       const word = state.word || "KONSISTEN";
