@@ -689,13 +689,13 @@ const n = state.wheel.length;
       return y + lineHeight;
     }
 
-    function generateShareCard() {
+function generateShareCard() {
       const canvas = document.createElement("canvas");
       canvas.width = 1080;
       canvas.height = 1350;
       const ctx = canvas.getContext("2d");
 
-      // Background Gradient
+      // 1. Background Gradient
       const bgGrad = ctx.createLinearGradient(0, 0, 1080, 1350);
       bgGrad.addColorStop(0, "#0b1120");
       bgGrad.addColorStop(0.5, "#131c31");
@@ -703,58 +703,69 @@ const n = state.wheel.length;
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, 1080, 1350);
 
-      // Decorative Glow Circle
+      // 2. Decorative Glow Circle
       const glow = ctx.createRadialGradient(880, 200, 20, 880, 200, 420);
-      glow.addColorStop(0, "rgba(56, 189, 248, 0.22)");
+      glow.addColorStop(0, "rgba(56, 189, 248, 0.25)");
       glow.addColorStop(1, "rgba(56, 189, 248, 0)");
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, 1080, 1350);
 
-      // Outer Card Border
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
-      ctx.lineWidth = 3;
+      // 3. Outer Card Border
+      ctx.beginPath();
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+      ctx.lineWidth = 4;
       ctx.roundRect(56, 56, 968, 1238, 36);
       ctx.stroke();
 
-      // Header Badge
-      ctx.fillStyle = "rgba(56, 189, 248, 0.16)";
-      ctx.roundRect(96, 104, 340, 48, 24);
+      // 4. Header Badge
+      ctx.beginPath();
+      ctx.fillStyle = "rgba(56, 189, 248, 0.20)";
+      ctx.roundRect(96, 100, 355, 50, 25);
       ctx.fill();
       ctx.fillStyle = "#38bdf8";
       ctx.font = "bold 22px sans-serif";
-      ctx.fillText("⚡ 2027 LIFE RESET CARD", 122, 136);
+      ctx.fillText("⚡ 2027 LIFE RESET CARD", 122, 133);
 
-      // Title & Name
+      // 5. Title & Name
       const userName = (state.name || "MY 2027").toUpperCase();
-      ctx.fillStyle = "#f8fafc";
+      ctx.fillStyle = "#ffffff";
       ctx.font = "800 54px sans-serif";
-      ctx.fillText(userName + " • 2027", 96, 225);
+      ctx.fillText(userName + " • 2027", 96, 222);
 
-      // Word of The Year Box
-      ctx.fillStyle = "rgba(15, 23, 42, 0.75)";
-      ctx.roundRect(96, 265, 888, 135, 24);
+      // 6. Word of The Year Box
+      ctx.beginPath();
+      ctx.fillStyle = "#17223b";
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.25)";
+      ctx.lineWidth = 2;
+      ctx.roundRect(96, 260, 888, 140, 24);
       ctx.fill();
+      ctx.stroke();
+
       ctx.fillStyle = "#94a3b8";
-      ctx.font = "600 22px sans-serif";
-      ctx.fillText("WORD OF THE YEAR", 130, 312);
+      ctx.font = "bold 21px sans-serif";
+      ctx.fillText("WORD OF THE YEAR", 130, 308);
       ctx.fillStyle = "#38bdf8";
       ctx.font = "800 46px sans-serif";
-      ctx.fillText((state.word || "KONSISTEN & EKSEKUSI").toUpperCase(), 130, 370);
+      ctx.fillText((state.word || "KONSISTEN & EKSEKUSI").toUpperCase(), 130, 368);
 
-      // Vision Box
-      ctx.fillStyle = "rgba(15, 23, 42, 0.75)";
-      ctx.roundRect(96, 426, 888, 185, 24);
+      // 7. Vision Box
+      ctx.beginPath();
+      ctx.fillStyle = "#17223b";
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.2)";
+      ctx.roundRect(96, 424, 888, 185, 24);
       ctx.fill();
+      ctx.stroke();
+
       ctx.fillStyle = "#94a3b8";
-      ctx.font = "600 22px sans-serif";
-      ctx.fillText("VISI UTAMA 2027", 130, 472);
-      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "bold 21px sans-serif";
+      ctx.fillText("VISI UTAMA 2027", 130, 470);
+      ctx.fillStyle = "#f1f5f9";
       ctx.font = "600 28px sans-serif";
       const visionTxt = state.vision || "Membangun kebiasaan positif, karier bertumbuh, dan keuangan lebih sehat di 2027.";
-      wrapCanvasText(ctx, visionTxt, 130, 520, 820, 38, 2);
+      wrapCanvasText(ctx, visionTxt, 130, 518, 820, 38, 2);
 
-      // Top Goals Section
-      ctx.fillStyle = "#f8fafc";
+      // 8. Top Goals Section
+      ctx.fillStyle = "#ffffff";
       ctx.font = "bold 28px sans-serif";
       ctx.fillText("🎯 TOP ROADMAP 2027", 96, 675);
 
@@ -766,7 +777,8 @@ const n = state.wheel.length;
         ctx.fillText("• Fokus bertumbuh setiap hari di tahun 2027", 110, curY);
       } else {
         topGoals.forEach((g) => {
-          ctx.fillStyle = "rgba(30, 41, 59, 0.85)";
+          ctx.beginPath();
+          ctx.fillStyle = "rgba(30, 41, 59, 0.92)";
           ctx.roundRect(96, curY - 34, 888, 86, 18);
           ctx.fill();
 
@@ -774,7 +786,7 @@ const n = state.wheel.length;
           ctx.font = "bold 22px sans-serif";
           ctx.fillText(g.quarter, 124, curY + 16);
 
-          ctx.fillStyle = "#f1f5f9";
+          ctx.fillStyle = "#f8fafc";
           ctx.font = "600 25px sans-serif";
           const shortTitle = g.title.length > 42 ? g.title.slice(0, 42) + "..." : g.title;
           ctx.fillText(shortTitle, 280, curY + 17);
@@ -782,23 +794,25 @@ const n = state.wheel.length;
         });
       }
 
-      // Wheel Score & Footer Watermark
+      // 9. Wheel Score & Footer Watermark
       const avg = (state.wheel.reduce((a, b) => a + Number(b.val), 0) / state.wheel.length).toFixed(1);
-      ctx.fillStyle = "#10b981";
-      ctx.font = "bold 26px sans-serif";
-      ctx.fillText(`📊 Life Audit Score: ${avg}/10`, 96, 1195);
+      ctx.fillStyle = "#34d399";
+      ctx.font = "bold 28px sans-serif";
+      ctx.fillText(`📊 Life Audit Score: ${avg}/10`, 96, 1192);
 
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "600 22px sans-serif";
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "600 23px sans-serif";
       ctx.fillText("Dibuat gratis pakai 2027 Life OS • by My Store", 96, 1242);
 
-      // Download PNG
+      // 10. Download PNG
       const link = document.createElement("a");
       link.download = `2027_Life_Reset_${userName}.png`;
       link.href = canvas.toDataURL("image/png");
       link.click();
       showToast("🖼️ Kartu Resolusi 2027 berhasil diunduh!");
     }
+
+
     function copyThreadsSummary() {
       const name = state.name || "Saya";
       const word = state.word || "KONSISTEN";
